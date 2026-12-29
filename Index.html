@@ -1,0 +1,260 @@
+<!doctype html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#07111f">
+<title>CryptoPoint | hadi m 67</title>
+<script src="https://unpkg.com/lightweight-charts@4.2.2/dist/lightweight-charts.standalone.production.js"></script>
+<style>
+:root{--bg:#07111f;--panel:#0e1b2d;--panel2:#12243a;--line:#203650;--txt:#e8f0fa;--muted:#91a4bb;--green:#20c77a;--red:#ff5268;--gold:#f4c45e;--blue:#5ba8ff}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(circle at 80% -10%,#173252 0,transparent 35%),var(--bg);color:var(--txt);font-family:Tahoma,Arial,sans-serif}
+header{padding:17px 4%;border-bottom:1px solid var(--line);display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.brand{font-size:24px;font-weight:900}.brand span{color:var(--green)}.sub,.small,.status{color:var(--muted);font-size:12px;line-height:1.9}
+.wrap{max-width:1400px;margin:auto;padding:18px 4% 50px}.tabs{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:14px}
+button,input,select{font:inherit}button{border:1px solid var(--line);background:var(--panel2);color:var(--txt);padding:10px 14px;border-radius:10px;cursor:pointer}
+button.primary,.tab.active{background:var(--green);color:#04130c;border-color:var(--green);font-weight:bold}
+input,select{background:#071321;border:1px solid var(--line);color:var(--txt);padding:11px;border-radius:10px;min-width:0}
+input{flex:1}.panel{background:linear-gradient(145deg,#102139,#0b1727);border:1px solid var(--line);border-radius:16px;padding:15px;margin:12px 0}
+h2{font-size:18px;margin:0 0 12px}h3{font-size:15px;margin:0 0 10px}.row{display:flex;gap:9px;align-items:center;flex-wrap:wrap}
+.grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:9px}.metrics{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+.stat,.metric{background:#091626;border:1px solid var(--line);padding:11px;border-radius:10px;min-width:0}
+.stat b,.metric b{display:block;font-size:15px;margin-top:6px;direction:ltr;text-align:right;overflow-wrap:anywhere}.metric span{display:block;color:var(--muted);font-size:11px}
+.muted{color:var(--muted)}.green{color:var(--green)}.red{color:var(--red)}.gold{color:var(--gold)}
+.signal{font-weight:bold;border-radius:7px;padding:5px 8px;background:#142b2b;color:var(--green);font-size:12px}.signal.short{background:#351c29;color:#ff8190}.signal.wait{background:#302b20;color:var(--gold)}
+.hidden{display:none!important}.tablewrap{overflow:auto}table{width:100%;border-collapse:collapse;font-size:12px}th,td{padding:10px 7px;border-bottom:1px solid var(--line);text-align:right;white-space:nowrap}th{color:var(--muted);font-weight:normal}
+#chart{height:310px;width:100%;margin-top:12px}.badge{font-size:10px;color:var(--muted);border:1px solid var(--line);padding:4px 7px;border-radius:20px}
+footer{text-align:center;color:var(--muted);font-size:11px;padding:20px}
+@media(max-width:760px){.grid,.metrics{grid-template-columns:repeat(2,minmax(0,1fr))}#chart{height:260px}.wrap{padding:12px 3%}.panel{padding:12px}.tab{flex:1;padding:9px 6px;font-size:12px}}
+</style>
+</head>
+<body>
+<header>
+ <div><div class="brand">Crypto<span>Point</span></div><div class="sub">تحلیل چندعاملی بازار رمزارز · <b>hadi m 67</b></div></div>
+ <div class="row"><span class="badge" id="connection">آماده</span><button id="refresh" class="primary">به‌روزرسانی</button></div>
+</header>
+<main class="wrap">
+ <div class="tabs">
+  <button class="tab active" data-tab="search">۱. جستجوی ارز</button>
+  <button class="tab" data-tab="automatic">۲. جستجوی خودکار</button>
+  <button class="tab" data-tab="radar">۳. رادار فرصت‌ها</button>
+  <button class="tab" data-tab="settings">۴. تنظیمات</button>
+ </div>
+ <section id="search" class="view">
+  <div class="panel">
+   <h2>جستجوی ارز به فارسی یا انگلیسی</h2>
+   <div class="row"><input id="query" placeholder="مثلاً بیت‌کوین / Bitcoin / BTC"><button id="find" class="primary">تحلیل ارز</button>
+    <select id="tf"><option value="5m">۵ دقیقه</option><option value="15m" selected>۱۵ دقیقه</option><option value="1h">۱ ساعت</option><option value="4h">۴ ساعت</option><option value="1d">روزانه</option></select>
+   </div><p class="small">نمادهای قرارداد دائمی USDT در Binance و Bybit؛ نام فارسی برای ارزهای شناخته‌شده پشتیبانی می‌شود.</p>
+  </div>
+  <div id="empty" class="panel small">برای شروع، یک ارز جستجو کن یا از رادار یک نماد را انتخاب کن.</div>
+  <div id="result" class="panel hidden">
+   <div class="row" style="justify-content:space-between"><div><h2 id="assetName">—</h2><div class="small" id="assetInfo">—</div></div><span id="direction" class="signal wait">در انتظار داده</span></div>
+   <div class="grid" style="margin:13px 0"><div class="stat">قیمت فعلی<b id="price">—</b></div><div class="stat">تغییر دوره<b id="change">—</b></div><div class="stat">حجم آخرین کندل<b id="volume">—</b></div><div class="stat">امتیاز تکنیکال<b id="score">—</b></div></div>
+   <div id="chart"></div>
+   <h3 style="margin-top:15px">برنامه معاملاتی احتمالی</h3>
+   <div class="metrics">
+    <div class="metric"><span>جهت</span><b id="side">—</b></div><div class="metric"><span>قیمت مرجع ورود</span><b id="entry">—</b></div><div class="metric"><span>حد ضرر</span><b id="stop">—</b></div><div class="metric"><span>هدف اول</span><b id="tp1">—</b></div>
+    <div class="metric"><span>هدف دوم</span><b id="tp2">—</b></div><div class="metric"><span>هدف سوم</span><b id="tp3">—</b></div><div class="metric"><span>RSI</span><b id="rsi">—</b></div><div class="metric"><span>EMA 9 / 21 / 50</span><b id="emas">—</b></div>
+   </div>
+   <p class="small" id="reason"></p><p class="status" id="dataStatus"></p>
+   <div class="panel" style="margin-top:14px">
+    <h3>داده‌های بازار اهرمی</h3>
+    <div class="metrics"><div class="metric"><span>Funding Rate</span><b id="fundingRate">—</b></div><div class="metric"><span>Open Interest</span><b id="openInterest">—</b></div><div class="metric"><span>تغییر OI در آخرین بازه</span><b id="oiChange">—</b></div><div class="metric"><span>برداشت از داده‌ها</span><b id="derivativeMood">—</b></div></div>
+    <p class="small" id="derivativeReason">در انتظار دریافت اطلاعات مشتقه...</p>
+   </div>
+   <div class="panel" style="margin-top:14px">
+    <div class="row" style="justify-content:space-between"><h3>آزمایش تاریخی استراتژی (Backtest)</h3><button id="runBacktest" class="primary">اجرای بک‌تست</button></div>
+    <div class="row" style="margin:10px 0"><label class="small">کارمزد هر سمت (%)</label><input id="feeRate" type="number" value="0.06" min="0" max="2" step="0.01"><label class="small">حد ضرر (%)</label><input id="btStop" type="number" value="1.5" min="0.1" max="20" step="0.1"><label class="small">هدف سود (%)</label><input id="btTarget" type="number" value="3" min="0.1" max="50" step="0.1"></div>
+    <div class="grid"><div class="stat">تعداد معاملات<b id="btTrades">—</b></div><div class="stat">درصد موفقیت<b id="btWin">—</b></div><div class="stat">بازده خالص<b id="btReturn">—</b></div><div class="stat">Profit Factor<b id="btPF">—</b></div></div>
+    <p class="small" id="btDetails">ابتدا یک ارز را تحلیل کن و سپس بک‌تست را اجرا کن.</p>
+    <p class="small">بک‌تست از کندل‌های دریافتی و استراتژی تقاطع EMA9/EMA21 استفاده می‌کند. نتیجه تاریخی تضمین آینده نیست و لغزش، تأخیر و لیکوییدیشن کامل مدل نشده‌اند.</p>
+   </div>
+  </div>
+ </section>
+ <section id="automatic" class="view hidden">
+  <div class="panel"><h2>جستجوی خودکار بازارها</h2>
+   <p class="small">اسکن مرحله‌ای قراردادهای دائمی. بازار جهانی از Binance Futures و Bybit Linear دریافت می‌شود. فهرست قراردادهای تبدیل نیز از API عمومی رسمی دریافت و وضعیت آن جداگانه گزارش می‌شود؛ در صورت نبود endpoint عمومی قیمت/کندل، برای آن سیگنال ساختگی نمایش داده نمی‌شود.</p>
+   <div class="row"><select id="autoSource"><option value="all">همه منابع جهانی</option><option value="binance">Binance Futures</option><option value="bybit">Bybit Linear</option><option value="tabdeal">فهرست قراردادهای تبدیل</option></select><select id="scanLimit"><option value="25">۲۵ نماد</option><option value="50" selected>۵۰ نماد</option><option value="100">۱۰۰ نماد</option></select><button id="autoScan" class="primary">شروع جستجوی خودکار</button></div>
+   <div class="grid" style="margin-top:12px"><div class="stat">کل نمادهای انتخاب‌شده<b id="autoTotal">—</b></div><div class="stat">بررسی موفق<b id="autoDone">—</b></div><div class="stat">ناموفق<b id="autoFailed">—</b></div><div class="stat">منبع داده<b id="autoSourceState">—</b></div></div>
+   <p class="status" id="autoStatus">برای شروع اسکن، دکمه را بزن.</p>
+   <div class="tablewrap"><table><thead><tr><th>نماد</th><th>منبع</th><th>قیمت</th><th>تغییر ۲۴س</th><th>امتیاز</th><th>سیگنال</th><th>تحلیل</th></tr></thead><tbody id="autoRows"><tr><td colspan="7">هنوز اسکن نشده است.</td></tr></tbody></table></div>
+  </div>
+ </section>
+ <section id="radar" class="view hidden">
+  <div class="panel"><div class="row" style="justify-content:space-between"><div><h2>رادار ارزهای قوی و ضعیف</h2><div class="small">غربال‌گری قراردادهای دائمی USDT؛ تعداد نمادها بر اساس محدودیت منابع و زمان اسکن است.</div></div><button id="scan" class="primary">شروع اسکن</button></div>
+   <div class="row" style="margin:12px 0"><select id="filter"><option value="all">همه فرصت‌ها</option><option value="long">قوی‌ها / Long</option><option value="short">ضعیف‌ها / Short</option><option value="wait">خنثی / انتظار</option></select><select id="sort"><option value="score">بالاترین امتیاز</option><option value="change">بیشترین تغییر</option><option value="volume">بیشترین حجم</option></select></div>
+   <div class="tablewrap"><table><thead><tr><th>ارز</th><th>قیمت</th><th>تغییر ۲۴س</th><th>حجم</th><th>امتیاز</th><th>وضعیت</th><th>تحلیل</th></tr></thead><tbody id="radarRows"><tr><td colspan="7">هنوز اسکن انجام نشده است.</td></tr></tbody></table></div><p class="status" id="scanStatus">برای کاهش فشار روی منابع، اسکن به‌صورت مرحله‌ای انجام می‌شود.</p>
+  </div>
+ </section>
+ <section id="settings" class="view hidden">
+  <div class="panel"><h2>تنظیم منابع داده</h2><label class="small">آدرس Cloudflare Worker (اختیاری ولی پیشنهادی)</label><input id="worker" placeholder="https://hadiooopio.malos-play.workers.dev" style="width:100%;margin:7px 0 13px"><div class="row"><button id="save" class="primary">ذخیره تنظیمات</button><button id="test">آزمایش اتصال</button></div><p class="small">این نسخه بدون کلید API از داده‌های عمومی Binance و Bybit استفاده می‌کند. Worker داخل بسته، مسیرهای واسط با CORS دارد. برای سرویس‌های رایگان دیگر محدودیت و شرایط جداگانه وجود دارد.</p><div id="sources" class="status">منابع: Binance Futures و Bybit Linear</div></div>
+  <div class="panel"><h3>راهنمای تفسیر</h3><p class="small">امتیاز ۶۵ به بالا یعنی تمایل تکنیکال صعودی، ۳۵ و پایین یعنی تمایل نزولی و بین این دو یعنی انتظار. Funding مثبت یا منفی به‌تنهایی سیگنال نیست. Open Interest افزایش‌یافته نیز جهت حرکت را به‌تنهایی مشخص نمی‌کند.</p><p class="small">هیچ سیگنالی تضمین سود نیست. پیش از معامله واقعی، داده‌ها را با قیمت و مشخصات قرارداد صرافی خود تطبیق بده.</p></div>
+ </section>
+</main>
+<footer>CryptoPoint · hadi m 67 · ابزار تحلیلی، نه توصیه مالی یا تضمین سود</footer>
+<script>
+'use strict';
+const $=id=>document.getElementById(id);
+const DEFAULT_WORKER='https://hadiooopio.malos-play.workers.dev';
+const state={worker:DEFAULT_WORKER,radar:[],lastCandles:[],chart:null};
+localStorage.setItem('cp_worker',DEFAULT_WORKER);
+$('worker').value=state.worker;
+const aliases={
+'بیت کوین':'BTCUSDT','بیت‌کوین':'BTCUSDT','bitcoin':'BTCUSDT','btc':'BTCUSDT',
+'اتریوم':'ETHUSDT','ethereum':'ETHUSDT','eth':'ETHUSDT',
+'بایننس کوین':'BNBUSDT','bnb':'BNBUSDT','سولانا':'SOLUSDT','solana':'SOLUSDT','sol':'SOLUSDT',
+'ریپل':'XRPUSDT','xrp':'XRPUSDT','دوج کوین':'DOGEUSDT','دوج‌کوین':'DOGEUSDT','doge':'DOGEUSDT',
+'کاردانو':'ADAUSDT','ada':'ADAUSDT','ترون':'TRXUSDT','trx':'TRXUSDT','چین لینک':'LINKUSDT','link':'LINKUSDT',
+'تون':'TONUSDT','تن کوین':'TONUSDT','ton':'TONUSDT','آوالانچ':'AVAXUSDT','avax':'AVAXUSDT',
+'لایت کوین':'LTCUSDT','ltc':'LTCUSDT','پولکادات':'DOTUSDT','dot':'DOTUSDT','شیبا':'SHIBUSDT','shib':'SHIBUSDT',
+'اتنا':'ENAUSDT','ena':'ENAUSDT','هوم':'HOMEUSDT','home':'HOMEUSDT','نیر':'NEARUSDT','near':'NEARUSDT'
+};
+function norm(s){return (s||'').trim().toLowerCase().replace(/[\s‌_-]/g,'')}
+function fmt(n){if(!Number.isFinite(Number(n)))return '—';return Number(n).toLocaleString('en-US',{maximumFractionDigits:8})}
+function pct(n){return (n>=0?'+':'')+Number(n).toFixed(2)+'%'}
+function setStatus(t,ok=false){$('connection').textContent=t;$('connection').style.color=ok?'var(--green)':'var(--gold)'}
+function workerURL(path){return state.worker?state.worker.replace(/\/+$/,'')+path:null}
+async function fetchJSON(url,timeout=12000){const c=new AbortController(),timer=setTimeout(()=>c.abort(),timeout);try{const r=await fetch(url,{signal:c.signal,cache:'no-store'});if(!r.ok)throw Error('HTTP '+r.status);return await r.json()}finally{clearTimeout(timer)}}
+function intervalBybit(tf){return {'5m':'5','15m':'15','1h':'60','4h':'240','1d':'D'}[tf]}
+async function getKlines(symbol,interval,limit=180,source="") {
+ const urls=[];if(source!=="Bybit Linear" && workerURL('/api/klines?symbol='+encodeURIComponent(symbol)+'&interval='+interval+'&limit='+limit))urls.push(workerURL('/api/klines?symbol='+encodeURIComponent(symbol)+'&interval='+interval+'&limit='+limit));
+ if(source==='Bybit Linear'){urls.push('https://api.bybit.com/v5/market/kline?category=linear&symbol='+encodeURIComponent(symbol)+'&interval='+intervalBybit(interval)+'&limit='+limit)}else{urls.push('https://fapi.binance.com/fapi/v1/klines?symbol='+encodeURIComponent(symbol)+'&interval='+interval+'&limit='+limit,'https://api.bybit.com/v5/market/kline?category=linear&symbol='+encodeURIComponent(symbol)+'&interval='+intervalBybit(interval)+'&limit='+limit)}
+ let last;
+ for(const u of urls){try{const d=await fetchJSON(u);if(Array.isArray(d))return d.map(x=>({time:Math.floor(Number(x[0])/1000),open:+x[1],high:+x[2],low:+x[3],close:+x[4],volume:+x[5]}));const list=d.result?.list;if(list)return list.slice().reverse().map(x=>({time:Math.floor(+x[0]/1000),open:+x[1],high:+x[2],low:+x[3],close:+x[4],volume:+x[5]}));}catch(e){last=e}}
+ throw last||Error('منبع کندل پاسخ نداد');
+}
+async function getTickers(){
+ const out=[],errors=[];
+ const urls=[
+  {url:workerURL('/api/tickers?source=binance'),name:'Binance Futures'},
+  {url:'https://api.bybit.com/v5/market/tickers?category=linear',name:'Bybit Linear'}
+ ];
+ for(const item of urls){try{const d=await fetchJSON(item.url),a=Array.isArray(d)?d:(d.result?.list||d.data||[]);if(!a.length)continue;
+  if(a[0].quoteVolume!==undefined)out.push(...a.filter(x=>x.symbol?.endsWith('USDT')).map(x=>({symbol:x.symbol,price:+x.lastPrice,change:+x.priceChangePercent,volume:+x.quoteVolume,source:item.name})));
+  else if(a[0].turnover24h!==undefined)out.push(...a.filter(x=>x.symbol?.endsWith('USDT')).map(x=>({symbol:x.symbol,price:+x.lastPrice,change:+x.price24hPcnt*100,volume:+x.turnover24h,source:item.name})));
+ }catch(e){errors.push(item.name+': '+e.message)}}
+ if(!out.length)throw Error(errors.join(' | ')||'فهرست بازار در دسترس نیست');
+ return out;
+}
+function ema(a,p){const k=2/(p+1),out=[];let v=a[0];for(let i=0;i<a.length;i++){v=i===0?a[i]:a[i]*k+v*(1-k);out.push(v)}return out}
+function calcRSI(a,p=14){if(a.length<p+1)return 50;let g=0,l=0;for(let i=a.length-p;i<a.length;i++){const d=a[i]-a[i-1];if(d>0)g+=d;else l-=d}if(l===0)return 100;const rs=(g/p)/(l/p);return 100-100/(1+rs)}
+function analyse(c){
+ const close=c.map(x=>x.close),last=close.at(-1),e9a=ema(close,9),e21a=ema(close,21),e50a=ema(close,50),e9=e9a.at(-1),e21=e21a.at(-1),e50=e50a.at(-1),rv=calcRSI(close);
+ const e12=ema(close,12),e26=ema(close,26),m=e12.at(-1)-e26.at(-1),macdSeries=e12.map((v,i)=>v-e26[i]),ms=ema(macdSeries,9).at(-1);
+ const avgVol=c.slice(-21,-1).reduce((s,x)=>s+x.volume,0)/Math.max(1,c.slice(-21,-1).length),volRatio=c.at(-1).volume/(avgVol||1);
+ let score=50,why=[];
+ if(e9>e21){score+=10;why.push('EMA9 بالاتر از EMA21')}else{score-=10;why.push('EMA9 پایین‌تر از EMA21')}
+ if(e21>e50){score+=12;why.push('EMA21 بالاتر از EMA50')}else{score-=12;why.push('EMA21 پایین‌تر از EMA50')}
+ if(m>ms){score+=9;why.push('مومنتوم MACD مثبت')}else{score-=9;why.push('مومنتوم MACD منفی')}
+ if(rv>52&&rv<70){score+=8;why.push('RSI در محدوده صعودی')}else if(rv<48&&rv>30){score-=8;why.push('RSI در محدوده نزولی')}
+ if(volRatio>1.3){score+=5;why.push('حجم بالاتر از میانگین')}
+ score=Math.max(0,Math.min(100,Math.round(score)));
+ const side=score>=65?'LONG':score<=35?'SHORT':'WAIT';
+ const start=Math.max(1,c.length-14),trs=[];for(let i=start;i<c.length;i++){const z=c[i],prev=c[i-1].close;trs.push(Math.max(z.high-z.low,Math.abs(z.high-prev),Math.abs(z.low-prev)))}const atr=trs.reduce((a,b)=>a+b,0)/Math.max(1,trs.length),risk=Math.max(atr*1.5,last*.006);
+ return {score,side,rsi:rv,e9,e21,e50,volRatio,atr,entry:side==='WAIT'?NaN:last,stop:side==='LONG'?last-risk:side==='SHORT'?last+risk:NaN,tp1:side==='LONG'?last+risk:side==='SHORT'?last-risk:NaN,tp2:side==='LONG'?last+2*risk:side==='SHORT'?last-2*risk:NaN,tp3:side==='LONG'?last+3*risk:side==='SHORT'?last-3*risk:NaN,why:why.join(' · ')};
+}
+function symbolFromQuery(q){const n=norm(q);for(const [k,v] of Object.entries(aliases))if(norm(k)===n)return v;let s=q.toUpperCase().replace(/[^A-Z0-9]/g,'');if(!s.endsWith('USDT'))s+='USDT';return s}
+async function getDerivatives(symbol){
+ const urls=[];
+ if(workerURL('/api/derivatives?symbol='+encodeURIComponent(symbol)))urls.push(workerURL('/api/derivatives?symbol='+encodeURIComponent(symbol)));
+ urls.push('https://fapi.binance.com/fapi/v1/premiumIndex?symbol='+encodeURIComponent(symbol));
+ let last;
+ for(const u of urls){try{
+  if(u.includes('/premiumIndex?')){const [f,o,h]=await Promise.all([fetchJSON(u),fetchJSON('https://fapi.binance.com/fapi/v1/openInterest?symbol='+encodeURIComponent(symbol)),fetchJSON('https://fapi.binance.com/futures/data/openInterestHist?symbol='+encodeURIComponent(symbol)+'&period=5m&limit=2')]);const oi=Number(o.openInterest),prev=Array.isArray(h)&&h.length>1?Number(h[h.length-2].sumOpenInterest):null,latest=Array.isArray(h)&&h.length?Number(h[h.length-1].sumOpenInterest):oi;return {funding:Number(f.lastFundingRate),oi:latest,change:prev&&latest?(latest-prev)/prev*100:null,source:'Binance Futures'}}
+  const d=await fetchJSON(u);if(d.funding!==undefined)return d;
+ }catch(e){last=e}}
+ // Bybit fallback for funding and OI
+ try{const [f,o]=await Promise.all([fetchJSON('https://api.bybit.com/v5/market/funding/history?category=linear&symbol='+symbol+'&limit=1'),fetchJSON('https://api.bybit.com/v5/market/open-interest?category=linear&symbol='+symbol+'&intervalTime=5min&limit=2')]);const fl=f.result?.list?.[0],ol=o.result?.list||[],oi=ol.length?Number(ol[0].openInterest):null,prev=ol.length>1?Number(ol[1].openInterest):null;return {funding:fl?Number(fl.fundingRate):null,oi,change:prev&&oi?(oi-prev)/prev*100:null,source:'Bybit Linear'}}catch(e){throw last||e}
+}
+function showDerivatives(d){
+ $('fundingRate').textContent=Number.isFinite(d.funding)?(d.funding*100).toFixed(4)+'%':'ناموجود';
+ $('openInterest').textContent=d.oi==null?'ناموجود':fmt(d.oi);
+ $('oiChange').textContent=d.change==null?'ناموجود':pct(d.change);
+ let mood='خنثی',r=[];
+ if(d.funding!=null){if(d.funding>0.0005){mood='Funding مثبت';r.push('هزینه پرداخت Longها به Shortها');}else if(d.funding< -0.0005){mood='Funding منفی';r.push('هزینه پرداخت Shortها به Longها')}else r.push('Funding نزدیک صفر است')}
+ if(d.change!=null){if(d.change>1)r.push('OI افزایشی');else if(d.change< -1)r.push('OI کاهشی');else r.push('OI تقریباً ثابت')}
+ $('derivativeMood').textContent=mood;$('derivativeReason').textContent='منبع: '+(d.source||'نامشخص')+' · '+r.join(' · ')+' · OI به‌تنهایی جهت بازار را مشخص نمی‌کند.';
+}
+function drawChart(c){
+ if(!window.LightweightCharts){$('chart').textContent='کتابخانه نمودار بارگذاری نشد';return}
+ const el=$('chart');el.innerHTML='';if(state.chart)state.chart.remove();
+ const chart=LightweightCharts.createChart(el,{width:el.clientWidth,height:el.clientHeight,layout:{background:{color:'#0b1727'},textColor:'#a9bdd2'},grid:{vertLines:{color:'#17283c'},horzLines:{color:'#17283c'}},rightPriceScale:{borderColor:'#29405b'},timeScale:{borderColor:'#29405b',timeVisible:true}});
+ const s=chart.addCandlestickSeries({upColor:'#20c77a',downColor:'#ff5268',borderUpColor:'#20c77a',borderDownColor:'#ff5268',wickUpColor:'#20c77a',wickDownColor:'#ff5268'});
+ s.setData(c.map(x=>({time:x.time,open:x.open,high:x.high,low:x.low,close:x.close})));chart.timeScale().fitContent();state.chart=chart;
+}
+async function showAnalysis(symbol,label){
+ $('empty').classList.add('hidden');$('result').classList.remove('hidden');$('assetName').textContent=label||symbol;$('assetInfo').textContent=symbol+' · قرارداد دائمی USDT';$('dataStatus').textContent='در حال دریافت کندل‌ها...';setStatus('در حال تحلیل');
+ try{
+  const candles=await getKlines(symbol,$('tf').value,240);if(candles.length<55)throw Error('کندل کافی دریافت نشد');state.lastCandles=candles;
+  const a=analyse(candles),last=candles.at(-1),change=(last.close/candles[0].open-1)*100;let mtf='تأیید تایم‌فریم بالاتر دریافت نشد';try{const [h1,h4]=await Promise.all([getKlines(symbol,'1h',100),getKlines(symbol,'4h',100)]);const d1=analyse(h1).side,d4=analyse(h4).side;mtf='تأیید چندتایم‌فریمی: ۱ساعته '+d1+' · ۴ساعته '+d4+(d1===a.side&&d4===a.side&&a.side!=='WAIT'?' · هم‌جهت':' · هم‌جهتی کامل وجود ندارد');}catch(e){}
+  $('price').textContent=fmt(last.close);$('change').textContent=pct(change);$('volume').textContent=fmt(last.volume);$('score').textContent=a.score+'/100';
+  $('direction').textContent=a.side==='LONG'?'تمایل صعودی / بررسی Long':a.side==='SHORT'?'تمایل نزولی / بررسی Short':'فعلاً ورود نکن';$('direction').className='signal '+(a.side==='SHORT'?'short':a.side==='WAIT'?'wait':'');
+  $('side').textContent=a.side;$('entry').textContent=fmt(a.entry);$('stop').textContent=fmt(a.stop);$('tp1').textContent=fmt(a.tp1);$('tp2').textContent=fmt(a.tp2);$('tp3').textContent=fmt(a.tp3);$('rsi').textContent=a.rsi.toFixed(1);$('emas').textContent=fmt(a.e9)+' / '+fmt(a.e21)+' / '+fmt(a.e50);$('reason').textContent='دلایل: '+a.why+'. '+mtf+'. این قیمت‌ها سطوح محاسباتی هستند، نه سفارش قطعی.';
+  drawChart(candles);$('dataStatus').textContent='کندل: '+candles.length+' · زمان: '+new Date().toLocaleTimeString('fa-IR');
+  try{showDerivatives(await getDerivatives(symbol))}catch(e){$('fundingRate').textContent='ناموجود';$('openInterest').textContent='ناموجود';$('oiChange').textContent='ناموجود';$('derivativeMood').textContent='نامشخص';$('derivativeReason').textContent='داده مشتقه دریافت نشد؛ ممکن است API یا شبکه محدود باشد.'}
+  setStatus('تحلیل دریافت شد',true);
+ }catch(e){$('dataStatus').textContent='خطا: '+e.message+'؛ اتصال، نماد یا Worker را بررسی کن.';setStatus('خطا در دریافت داده')}
+}
+function runBacktest(c){
+ const fee=Math.max(0,Number($('feeRate').value)||0)/100,sp=Math.max(.001,Number($('btStop').value)||1.5)/100,tp=Math.max(.001,Number($('btTarget').value)||3)/100;
+ if(!c||c.length<60)throw Error('کندل کافی برای بک‌تست وجود ندارد');
+ const close=c.map(x=>x.close),e9=ema(close,9),e21=ema(close,21);let trades=[],pos=null;
+ for(let i=50;i<c.length-1;i++){
+  const bar=c[i],up=e9[i]>e21[i]&&e9[i-1]<=e21[i-1],dn=e9[i]<e21[i]&&e9[i-1]>=e21[i-1];
+  if(!pos){if(up)pos={side:'LONG',entry:c[i+1].open};else if(dn)pos={side:'SHORT',entry:c[i+1].open};continue}
+  const long=pos.side==='LONG',stop=long?pos.entry*(1-sp):pos.entry*(1+sp),target=long?pos.entry*(1+tp):pos.entry*(1-tp);
+  let exit=null,reason='';
+  // فرض محافظه‌کارانه: اگر در یک کندل حدضرر و هدف هر دو لمس شوند، حدضرر اول محسوب می‌شود.
+  if(long){if(bar.low<=stop){exit=stop;reason='حد ضرر'}else if(bar.high>=target){exit=target;reason='هدف سود'}else if(dn){exit=bar.close;reason='تقاطع معکوس'}}
+  else{if(bar.high>=stop){exit=stop;reason='حد ضرر'}else if(bar.low<=target){exit=target;reason='هدف سود'}else if(up){exit=bar.close;reason='تقاطع معکوس'}}
+  if(exit!==null){const gross=long?(exit-pos.entry)/pos.entry:(pos.entry-exit)/pos.entry;trades.push({net:gross-2*fee,reason});pos=null}
+ }
+ const wins=trades.filter(t=>t.net>0),losses=trades.filter(t=>t.net<=0),grossWin=wins.reduce((s,t)=>s+t.net,0),grossLoss=Math.abs(losses.reduce((s,t)=>s+t.net,0)),net=trades.reduce((s,t)=>s+t.net,0),pf=grossLoss?grossWin/grossLoss:(grossWin?Infinity:0);
+ $('btTrades').textContent=trades.length;$('btWin').textContent=trades.length?(wins.length/trades.length*100).toFixed(1)+'%':'—';$('btReturn').textContent=trades.length?pct(net*100):'—';$('btReturn').className=net>=0?'green':'red';$('btPF').textContent=trades.length?(Number.isFinite(pf)?pf.toFixed(2):'∞'):'—';
+ $('btDetails').textContent='سودده: '+wins.length+' · زیان‌ده: '+losses.length+' · کارمزد رفت‌وبرگشت لحاظ‌شده: '+(fee*200).toFixed(3)+'% · روش: EMA9/EMA21 · معاملات باز انتهای دوره بسته‌شده محسوب نشده‌اند.';
+}
+async function scan(){
+ const autoMode=!$('automatic').classList.contains('hidden');
+ const status=autoMode?$('autoStatus'):$('scanStatus'),rows=autoMode?$('autoRows'):$('radarRows');
+ status.textContent='در حال دریافت فهرست بازار...';rows.innerHTML='<tr><td colspan="7">در حال اسکن...</td></tr>';
+ try{
+  let t=await getTickers();
+  const source=autoMode?$('autoSource').value:'all';
+  if(source==='binance')t=t.filter(x=>x.source==='Binance Futures');
+  if(source==='bybit')t=t.filter(x=>x.source==='Bybit Linear');
+  if(source==='tabdeal'){
+   const d=await fetchJSON(workerURL('/api/tabdeal/markets'));
+   const symbols=(d.symbols||[]).slice(0,Number($('scanLimit').value)||50);
+   $('autoTotal').textContent=symbols.length;$('autoDone').textContent='۰';$('autoFailed').textContent=symbols.length;
+   $('autoSourceState').textContent='فقط فهرست قرارداد';
+   $('autoRows').innerHTML=symbols.map(x=>'<tr><td dir="ltr"><b>'+x+'</b></td><td>تبدیل</td><td colspan="4">فهرست قرارداد دریافت شد؛ داده کندل عمومی این نماد هنوز تأیید نشده است.</td><td>—</td></tr>').join('')||'<tr><td colspan="7">قراردادی دریافت نشد.</td></tr>';
+   status.textContent='فهرست تبدیل دریافت شد: '+symbols.length+' نماد. برای جلوگیری از نمایش قیمت یا سیگنال تأییدنشده، فعلاً فقط فهرست قراردادها نشان داده شده است.';return;
+  }
+  t=t.filter(x=>x.symbol.endsWith('USDT')&&x.volume>100000).sort((a,b)=>b.volume-a.volume).slice(0,autoMode?(Number($('scanLimit').value)||50):35);
+  let out=[],failed=0,done=0;
+  for(let i=0;i<t.length;i+=4){const batch=t.slice(i,i+4),results=await Promise.all(batch.map(async x=>{try{const c=await getKlines(x.symbol,'15m',120,x.source),a=analyse(c);done++;return {...x,...a}}catch(e){failed++;return null}}));out.push(...results.filter(Boolean));status.textContent='بررسی '+Math.min(i+4,t.length)+' از '+t.length+' نماد · موفق '+done+' · ناموفق '+failed;}
+  state.radar=out;renderRadar();
+  if(autoMode){$('autoTotal').textContent=t.length;$('autoDone').textContent=done;$('autoFailed').textContent=failed;$('autoSourceState').textContent=source==='all'?'Binance / Bybit':source==='binance'?'Binance Futures':'Bybit Linear';$('autoRows').innerHTML=out.map(x=>'<tr><td dir="ltr"><b>'+x.symbol+'</b></td><td>'+x.source+'</td><td>'+fmt(x.price)+'</td><td class="'+(x.change>=0?'green':'red')+'">'+pct(x.change)+'</td><td>'+x.score+'/100</td><td><span class="signal '+(x.side==='SHORT'?'short':x.side==='WAIT'?'wait':'')+'">'+x.side+'</span></td><td><button data-auto-symbol="'+x.symbol+'">باز کن</button></td></tr>').join('')||'<tr><td colspan="7">داده معتبری دریافت نشد.</td></tr>';$('autoRows').querySelectorAll('button[data-auto-symbol]').forEach(b=>b.onclick=()=>{document.querySelector('[data-tab="search"]').click();$('query').value=b.dataset.autoSymbol;showAnalysis(b.dataset.autoSymbol)});}
+  status.textContent='اسکن تمام شد · کل: '+t.length+' · موفق: '+done+' · ناموفق: '+failed+' · منبع: '+(source==='all'?'Binance و Bybit':source);
+  setStatus('رادار به‌روزرسانی شد',true)
+ }catch(e){status.textContent='خطا: '+e.message+'؛ اتصال Worker یا API را بررسی کن.';setStatus('اسکن ناموفق');if(autoMode){$('autoTotal').textContent='—';$('autoDone').textContent='۰';$('autoFailed').textContent='—'}}
+}
+function renderRadar(){
+ let a=[...state.radar],f=$('filter').value,s=$('sort').value;if(f==='long')a=a.filter(x=>x.side==='LONG');if(f==='short')a=a.filter(x=>x.side==='SHORT');if(f==='wait')a=a.filter(x=>x.side==='WAIT');
+ a.sort((x,y)=>s==='change'?Math.abs(y.change)-Math.abs(x.change):s==='volume'?y.volume-x.volume:y.score-x.score);
+ $('radarRows').innerHTML=a.map(x=>'<tr><td dir="ltr"><b>'+x.symbol+'</b></td><td>'+fmt(x.price)+'</td><td class="'+(x.change>=0?'green':'red')+'">'+pct(x.change)+'</td><td>'+fmt(x.volume)+'</td><td>'+x.score+'/100</td><td><span class="signal '+(x.side==='SHORT'?'short':x.side==='WAIT'?'wait':'')+'">'+x.side+'</span></td><td><button data-symbol="'+x.symbol+'">باز کن</button></td></tr>').join('')||'<tr><td colspan="7">موردی پیدا نشد.</td></tr>';
+ $('radarRows').querySelectorAll('button[data-symbol]').forEach(b=>b.onclick=()=>{document.querySelector('[data-tab="search"]').click();$('query').value=b.dataset.symbol;showAnalysis(b.dataset.symbol)})
+}
+document.querySelectorAll('.tab').forEach(b=>b.onclick=()=>{document.querySelectorAll('.tab').forEach(x=>x.classList.toggle('active',x===b));document.querySelectorAll('.view').forEach(x=>x.classList.toggle('hidden',x.id!==b.dataset.tab))});
+$('find').onclick=()=>{const q=$('query').value.trim();if(q)showAnalysis(symbolFromQuery(q),q)};
+$('query').addEventListener('keydown',e=>{if(e.key==='Enter')$('find').click()});
+$('tf').onchange=()=>{if($('query').value.trim())$('find').click()};
+$('scan').onclick=scan;$('autoScan').onclick=scan;$('filter').onchange=renderRadar;$('sort').onchange=renderRadar;
+$('runBacktest').onclick=()=>{try{runBacktest(state.lastCandles)}catch(e){alert(e.message)}};
+$('refresh').onclick=()=>{if(!$('radar').classList.contains('hidden')||!$('automatic').classList.contains('hidden'))scan();else if($('query').value.trim())$('find').click();else setStatus('یک ارز جستجو کن')};
+$('save').onclick=()=>{state.worker=$('worker').value.trim().replace(/\/+$/,'');localStorage.setItem('cp_worker',state.worker);alert('تنظیمات ذخیره شد')};
+$('test').onclick=async()=>{try{const url=workerURL('/health')||'https://fapi.binance.com/fapi/v1/ping';await fetchJSON(url);alert('اتصال موفق بود')}catch(e){alert('اتصال ناموفق: '+e.message)}};
+setStatus('آماده');
+</script>
+</body></html>
